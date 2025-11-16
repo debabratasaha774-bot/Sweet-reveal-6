@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Amit & Shreya — Sweet Reveal</title>
+<style>
+  :root{ --bg:#0b1220; --card: rgba(255,255,255,0.05); }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system; background:linear-gradient(180deg,#071026,#0b1220); color:#fff}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:420px;padding:28px;border-radius:16px;background:var(--card);text-align:center;backdrop-filter:blur(8px)}
+  h1{margin:4px 0 8px;font-size:20px}
+  p.lead{margin:0 0 18px;color:#d6e9ff}
+  .btn{padding:12px 18px;border-radius:999px;border:none;background:linear-gradient(90deg,#ff7bdc,#7be5ff);color:#04263a;font-weight:700;cursor:pointer;font-size:16px}
+  .secret{margin-top:18px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.02);display:none}
+  .footer{margin-top:14px;color:#9fbad0;font-size:13px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">I have a little secret for you…</h1>
+      <p class="lead">Tap the button below — then press play if needed on mobile.</p>
+
+      <button class="btn" id="openBtn" aria-expanded="false">Open</button>
+
+      <div class="secret" id="secretBox" aria-hidden="true">
+        <h2>💖 Hey Amit & Shreya</h2>
+        <p>This little moment is just for you — enjoy Haseen ❤️</p>
+      </div>
+
+      <div class="footer">— amit & shreya</div>
+    </div>
+  </div>
+
+  <!-- AUDIO: replace the src with your hosted MP3 raw URL as explained below -->
+  <audio id="haseenAudio" preload="auto">
+    <source id="audioSource" src="" type="audio/mpeg">
+    Your browser does not support audio.
+  </audio>
+
+<script>
+  // IMPORTANT: put the raw github audio URL or other direct mp3 link here:
+  // example format (replace with your actual file path):
+  // const AUDIO_URL = "https://raw.githubusercontent.com/username/repo/main/haseen-talwinder.mp3";
+  const AUDIO_URL = ""; // <<-- REPLACE THIS STRING (see instructions below)
+
+  const audio = document.getElementById('haseenAudio');
+  const src = document.getElementById('audioSource');
+  const btn = document.getElementById('openBtn');
+  const secretBox = document.getElementById('secretBox');
+
+  // set audio source if provided
+  if (AUDIO_URL) {
+    src.src = AUDIO_URL;
+    audio.load();
+  }
+
+  btn.addEventListener('click', async () => {
+    // reveal UI
+    const opened = secretBox.style.display === 'block';
+    if (!opened) {
+      secretBox.style.display = 'block';
+      btn.textContent = 'Close';
+      btn.setAttribute('aria-expanded','true');
+
+      // try to play — user click is a user gesture so mobile should allow playback
+      try {
+        await audio.play();
+      } catch (e) {
+        // if blocked, change button text to hint user to tap the audio play
+        btn.textContent = 'Play Sound';
+      }
+    } else {
+      secretBox.style.display = 'none';
+      btn.textContent = 'Open';
+      btn.setAttribute('aria-expanded','false');
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  });
+
+  // If audio couldn't autoplay and user presses button again labeled "Play Sound",
+  // attempt to play on the next click.
+  btn.addEventListener('click', async () => {
+    if (btn.textContent === 'Play Sound') {
+      try { await audio.play(); btn.textContent = 'Close'; } catch(e){ /* ignore */ }
+    }
+  });
+</script>
+</body>
+</html>
